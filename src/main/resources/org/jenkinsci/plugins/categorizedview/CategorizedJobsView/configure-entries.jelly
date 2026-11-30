@@ -76,6 +76,9 @@ THE SOFTWARE.
   <f:entry field="nestedGroups" help="/plugin/categorized-view/nestedGroups.html">
    <f:checkbox title="${%Create nested groups from slash-separated category names}" />
   </f:entry>
+  <f:entry field="sortAlphabetically">
+   <f:checkbox title="${%Sort categories and ungrouped jobs alphabetically}" />
+  </f:entry>
   <f:block>
    <f:repeatableHeteroProperty field="categorizationCriteria" hasHeader="true" addCaption="${%Add new categorization criteria}"/>
   </f:block>
