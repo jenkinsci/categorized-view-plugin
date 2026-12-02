@@ -31,6 +31,7 @@ public class CategorizedJobsView extends ListView {
     private transient Pattern ignorePattern;
     private boolean hideAggregatedInfoOnCategories;
     private boolean nestedGroups;
+    private boolean sortAlphabetically;
 
     private DescribableList<CategorizationCriteria, Descriptor<CategorizationCriteria>> categorizationCriteria;
 
@@ -58,6 +59,7 @@ public class CategorizedJobsView extends ListView {
                     groupingRules,
                     getIgnorePattern(),
                     nestedGroups,
+                    sortAlphabetically,
                     getOwner().getItemGroup());
         } else {
             categorizedItemsBuilder = new CategorizedItemsBuilder(
@@ -65,6 +67,7 @@ public class CategorizedJobsView extends ListView {
                     categorizationCriteria.toList(),
                     getIgnorePattern(),
                     nestedGroups,
+                    sortAlphabetically,
                     getOwner().getItemGroup());
         }
 
@@ -119,6 +122,7 @@ public class CategorizedJobsView extends ListView {
         regexToIgnoreOnColorComputing = ignoreRegex;
         hideAggregatedInfoOnCategories = req.getSubmittedForm().optBoolean("hideAggregatedInfoOnCategories");
         nestedGroups = req.getSubmittedForm().optBoolean("nestedGroups");
+        sortAlphabetically = req.getSubmittedForm().optBoolean("sortAlphabetically");
     }
 
     public DescribableList<CategorizationCriteria, Descriptor<CategorizationCriteria>> getCategorizationCriteria() {
@@ -144,6 +148,10 @@ public class CategorizedJobsView extends ListView {
 
     public boolean isNestedGroups() {
         return nestedGroups;
+    }
+
+    public boolean isSortAlphabetically() {
+        return sortAlphabetically;
     }
 
     // When aggregated info is hidden, the name columns stay visible on category headers

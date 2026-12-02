@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hudson.model.BallColor;
 import hudson.model.FreeStyleProject;
+import hudson.model.TopLevelItem;
 import hudson.util.FormValidation;
 import hudson.views.JobColumn;
 import hudson.views.StatusColumn;
@@ -209,6 +210,40 @@ class CategorizedJobsViewTest {
         GroupTopLevelItem after = (GroupTopLevelItem) view.getGroupedItems().get(0);
         assertEquals(BallColor.BLUE, after.getIconColor());
         assertEquals(BallColor.NOTBUILT, before.getIconColor());
+    }
+
+    @Test
+    void sortAlphabetically_shouldRoundTripAndRestoreLegacyOrder(JenkinsRule r) throws Exception {
+        CategorizedJobsView view = new CategorizedJobsView("Categories");
+        r.jenkins.addView(view);
+        view.add(r.createFreeStyleProject("first"));
+        view.add(r.createFreeStyleProject("second"));
+        view.add(r.createFreeStyleProject("middle"));
+        view.getCategorizationCriteria().add(new GroupingRule("first", "Zulu"));
+        view.getCategorizationCriteria().add(new GroupingRule("second", "Alpha"));
+
+        List<String> ruleOrder = List.of("Zulu", "Alpha", "middle");
+        assertEquals(
+                ruleOrder,
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
+
+        JenkinsRule.WebClient client = r.createWebClient();
+        HtmlForm form = client.goTo("view/Categories/configure").getFormByName("viewConfig");
+        form.<HtmlCheckBoxInput>getInputByName("_.sortAlphabetically").setChecked(true);
+        r.submit(form);
+        r.configRoundtrip(view);
+
+        assertTrue(view.isSortAlphabetically());
+        assertEquals(
+                List.of("Alpha", "middle", "Zulu"),
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
+
+        form = client.goTo("view/Categories/configure").getFormByName("viewConfig");
+        form.<HtmlCheckBoxInput>getInputByName("_.sortAlphabetically").setChecked(false);
+        r.submit(form);
+        assertEquals(
+                ruleOrder,
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
     }
 
     @Test
