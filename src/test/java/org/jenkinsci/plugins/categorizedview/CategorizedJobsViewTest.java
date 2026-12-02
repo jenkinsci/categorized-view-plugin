@@ -240,6 +240,40 @@ class CategorizedJobsViewTest {
     }
 
     @Test
+    void sortAlphabetically_shouldRoundTripAndRestoreLegacyOrder(JenkinsRule r) throws Exception {
+        CategorizedJobsView view = new CategorizedJobsView("Categories");
+        r.jenkins.addView(view);
+        view.add(r.createFreeStyleProject("first"));
+        view.add(r.createFreeStyleProject("second"));
+        view.add(r.createFreeStyleProject("middle"));
+        view.getCategorizationCriteria().add(new GroupingRule("first", "Zulu"));
+        view.getCategorizationCriteria().add(new GroupingRule("second", "Alpha"));
+
+        List<String> ruleOrder = List.of("Zulu", "Alpha", "middle");
+        assertEquals(
+                ruleOrder,
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
+
+        JenkinsRule.WebClient client = r.createWebClient();
+        HtmlForm form = client.goTo("view/Categories/configure").getFormByName("viewConfig");
+        form.<HtmlCheckBoxInput>getInputByName("_.sortAlphabetically").setChecked(true);
+        r.submit(form);
+        r.configRoundtrip(view);
+
+        assertTrue(view.isSortAlphabetically());
+        assertEquals(
+                List.of("Alpha", "middle", "Zulu"),
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
+
+        form = client.goTo("view/Categories/configure").getFormByName("viewConfig");
+        form.<HtmlCheckBoxInput>getInputByName("_.sortAlphabetically").setChecked(false);
+        r.submit(form);
+        assertEquals(
+                ruleOrder,
+                view.getGroupedItems().stream().map(TopLevelItem::getName).toList());
+    }
+
+    @Test
     void isHideAggregatedInfoOnCategories_shouldDefaultToFalse(JenkinsRule r) {
         assertFalse(new CategorizedJobsView("Categories").isHideAggregatedInfoOnCategories());
     }

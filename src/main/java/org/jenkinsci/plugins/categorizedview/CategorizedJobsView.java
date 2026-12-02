@@ -36,6 +36,7 @@ public class CategorizedJobsView extends ListView {
     private transient Pattern ignorePattern;
     private boolean hideAggregatedInfoOnCategories;
     private boolean nestedGroups;
+    private boolean sortAlphabetically;
 
     private DescribableList<CategorizationCriteria, Descriptor<CategorizationCriteria>> categorizationCriteria;
 
@@ -63,6 +64,7 @@ public class CategorizedJobsView extends ListView {
                     groupingRules,
                     getIgnorePattern(),
                     nestedGroups,
+                    sortAlphabetically,
                     getOwner().getItemGroup());
         } else {
             categorizedItemsBuilder = new CategorizedItemsBuilder(
@@ -70,6 +72,7 @@ public class CategorizedJobsView extends ListView {
                     categorizationCriteria.toList(),
                     getIgnorePattern(),
                     nestedGroups,
+                    sortAlphabetically,
                     getOwner().getItemGroup());
         }
 
@@ -124,6 +127,7 @@ public class CategorizedJobsView extends ListView {
         regexToIgnoreOnColorComputing = ignoreRegex;
         hideAggregatedInfoOnCategories = req.getSubmittedForm().optBoolean("hideAggregatedInfoOnCategories");
         nestedGroups = req.getSubmittedForm().optBoolean("nestedGroups");
+        sortAlphabetically = req.getSubmittedForm().optBoolean("sortAlphabetically");
     }
 
     public DescribableList<CategorizationCriteria, Descriptor<CategorizationCriteria>> getCategorizationCriteria() {
@@ -151,6 +155,10 @@ public class CategorizedJobsView extends ListView {
         return nestedGroups;
     }
 
+    public boolean isSortAlphabetically() {
+        return sortAlphabetically;
+    }
+
     public boolean isNameOnlyColumnOnCategoryHeader(final ListViewColumn column) {
         return column.getClass() == JobColumn.class;
     }
@@ -167,6 +175,8 @@ public class CategorizedJobsView extends ListView {
         return column.getClass() == LastFailureColumn.class && isColumnVisibleOnCategoryHeader(column);
     }
 
+    // Name columns always stay visible so a category remains identifiable. Other columns are
+    // shown only if they have a meaningful category aggregate; the rest render as empty cells.
     public boolean isColumnVisibleOnCategoryHeader(final ListViewColumn column) {
         Class<?> type = column.getClass();
         if (type == JobColumn.class || type == IndentedJobColumn.class) {

@@ -20,6 +20,7 @@ public class CategorizedItemsBuilder {
     private Map<String, TopLevelItem> itemsData;
     private final Pattern ignorePattern;
     private final boolean nestedGroups;
+    private final boolean sortAlphabetically;
     private final ItemGroup<? extends Item> groupParent;
     private List<TopLevelItem> regroupedItems;
 
@@ -45,6 +46,7 @@ public class CategorizedItemsBuilder {
                 groupingRules,
                 CategoryGroup.compileIgnorePattern(regexToIgnoreOnColorComputing),
                 nestedGroups,
+                false,
                 null);
     }
 
@@ -53,11 +55,13 @@ public class CategorizedItemsBuilder {
             final List<? extends CategorizationCriteria> groupingRules,
             final Pattern ignorePattern,
             final boolean nestedGroups,
+            final boolean sortAlphabetically,
             final ItemGroup<? extends Item> groupParent) {
         this.itemsToCategorize = items;
         this.groupingRules = groupingRules;
         this.ignorePattern = ignorePattern;
         this.nestedGroups = nestedGroups;
+        this.sortAlphabetically = sortAlphabetically;
         this.groupParent = groupParent;
     }
 
@@ -126,23 +130,15 @@ public class CategorizedItemsBuilder {
     private List<TopLevelItem> flattenList(final List<TopLevelItem> groupedItems) {
         final ArrayList<TopLevelItem> res = new ArrayList<>();
         itemsData = new LinkedHashMap<>();
-        List<GroupTopLevelItem> groups = new ArrayList<>();
-        List<TopLevelItem> ungroupedItems = new ArrayList<>();
+        Comparator<TopLevelItem> order = comparator;
+        if (!sortAlphabetically) {
+            order = Comparator.comparingInt((TopLevelItem item) -> item instanceof GroupTopLevelItem
+                            ? groupRuleIndex.getOrDefault(item.getName(), Integer.MAX_VALUE)
+                            : Integer.MAX_VALUE)
+                    .thenComparing(comparator);
+        }
+        groupedItems.sort(order);
         for (TopLevelItem item : groupedItems) {
-            if (item instanceof GroupTopLevelItem) {
-                groups.add((GroupTopLevelItem) item);
-            } else {
-                ungroupedItems.add(item);
-            }
-        }
-        groups.sort(Comparator.comparing(
-                        (GroupTopLevelItem group) -> groupRuleIndex.getOrDefault(group.getName(), Integer.MAX_VALUE))
-                .thenComparing(group -> group.getName(), String.CASE_INSENSITIVE_ORDER));
-        ungroupedItems.sort(comparator);
-        for (TopLevelItem group : groups) {
-            addNestedItemsAsIndentedItemsInTheResult(res, group);
-        }
-        for (TopLevelItem item : ungroupedItems) {
             addNestedItemsAsIndentedItemsInTheResult(res, item);
         }
 
