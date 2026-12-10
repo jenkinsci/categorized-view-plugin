@@ -8,8 +8,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.synopsys.arc.jenkins.plugins.ownership.jobs.JobOwnerColumn;
 import hudson.model.BallColor;
 import hudson.model.FreeStyleProject;
+import hudson.model.Item;
 import hudson.model.Result;
 import hudson.model.TopLevelItem;
+import hudson.model.User;
+import hudson.security.ACL;
 import hudson.util.FormValidation;
 import hudson.views.BuildButtonColumn;
 import hudson.views.JobColumn;
@@ -32,6 +35,7 @@ import org.htmlunit.html.HtmlTableCell;
 import org.junit.jupiter.api.Test;
 import org.jvnet.hudson.test.FailureBuilder;
 import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.MockAuthorizationStrategy;
 import org.jvnet.hudson.test.MockFolder;
 import org.jvnet.hudson.test.TestExtension;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
@@ -473,6 +477,63 @@ class CategorizedJobsViewTest {
                 .contains("Child"));
         for (var row : page.getByXPath("//tr[@categoryRole='category']")) {
             assertEquals(4, ((org.htmlunit.html.HtmlTableRow) row).getCells().size());
+        }
+    }
+
+    @Test
+    void categoryPermissionsShouldFollowTheAdapterAcl(JenkinsRule r) {
+        r.jenkins.setSecurityRealm(r.createDummySecurityRealm());
+        r.jenkins.setAuthorizationStrategy(
+                new MockAuthorizationStrategy().grant(Jenkins.READ).everywhere().to("reader"));
+        GroupTopLevelItem group = new GroupTopLevelItem("Group", "");
+        try (var context = ACL.as2(User.getById("reader", true).impersonate2())) {
+            assertTrue(group.hasPermission(Jenkins.READ));
+            group.checkPermission(Jenkins.READ);
+            assertFalse(group.hasPermission(Jenkins.ADMINISTER));
+            assertThrows(
+                    org.springframework.security.access.AccessDeniedException.class,
+                    () -> group.checkPermission(Jenkins.ADMINISTER));
+        }
+    }
+
+    @Test
+    void categoryShouldInheritReadPermissionFromNestedJobs(JenkinsRule r) throws Exception {
+        FreeStyleProject job = r.createFreeStyleProject("job");
+        FreeStyleProject unreadable = r.createFreeStyleProject("unreadable");
+        r.jenkins.setSecurityRealm(r.createDummySecurityRealm());
+        r.jenkins.setAuthorizationStrategy(new MockAuthorizationStrategy()
+                .grant(Jenkins.READ)
+                .everywhere()
+                .to("reader")
+                .grant(Item.READ)
+                .onRoot()
+                .to("reader")
+                .grant(Item.READ)
+                .onItems(job)
+                .to("reader"));
+        GroupTopLevelItem group = new GroupTopLevelItem("Group", "");
+        GroupTopLevelItem subgroup = new GroupTopLevelItem("Subgroup", "");
+        group.add(subgroup);
+        var reader = User.getById("reader", true).impersonate2();
+        assertTrue(r.jenkins.getACL().hasPermission2(reader, Item.READ));
+        assertFalse(unreadable.hasPermission2(reader, Item.READ));
+        assertTrue(group.hasPermission2(ACL.SYSTEM2, Item.READ));
+        try (var context = ACL.as2(Jenkins.ANONYMOUS2)) {
+            assertFalse(group.hasPermission2(reader, Item.READ));
+            subgroup.add(job);
+            assertFalse(group.hasPermission(Item.READ));
+            assertTrue(group.hasPermission2(reader, Item.READ));
+            assertTrue(group.getACL().hasPermission2(reader, Item.READ));
+        }
+        try (var context = ACL.as2(reader)) {
+            assertTrue(group.hasPermission(Item.READ));
+            assertTrue(group.hasAnyPermission(Jenkins.ADMINISTER, Item.READ));
+            group.checkPermission(Item.READ);
+            group.checkAnyPermission(Jenkins.ADMINISTER, Item.READ);
+            assertFalse(group.hasPermission(Jenkins.ADMINISTER));
+            subgroup.add(unreadable);
+            assertFalse(group.hasPermission2(reader, Item.READ));
+            assertFalse(group.hasAnyPermission(Jenkins.ADMINISTER, Item.READ));
         }
     }
 

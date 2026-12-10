@@ -5,6 +5,7 @@ import hudson.model.HealthReport;
 import hudson.model.Job;
 import hudson.model.Run;
 import hudson.model.TopLevelItem;
+import hudson.security.Permission;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.jenkinsci.plugins.categorizedview.GroupTopLevelItem.GetBuild;
+import org.springframework.security.core.Authentication;
 
 /** Group membership and live summaries for a category row. */
 @SuppressWarnings("rawtypes")
@@ -26,6 +28,8 @@ final class CategoryGroup {
     private BallColor iconColor;
     private HealthReport buildHealth;
     private final Map<GetBuild, Run> lastBuilds = new HashMap<>();
+    // Groups are rebuilt for each rendering, so this does not outlive permission changes.
+    private final Map<String, Boolean> itemPermissions = new HashMap<>();
 
     CategoryGroup(Pattern ignorePattern, GroupTopLevelItem adapter) {
         this.ignorePattern = ignorePattern;
@@ -45,6 +49,7 @@ final class CategoryGroup {
         iconColor = null;
         buildHealth = null;
         lastBuilds.clear();
+        itemPermissions.clear();
         if (parent != null) {
             parent.invalidateAggregates();
         }
@@ -173,6 +178,14 @@ final class CategoryGroup {
         }
         buildHealth = lowest;
         return buildHealth;
+    }
+
+    // A root grant may not be inherited by every member.
+    boolean hasItemPermission(Authentication authentication, Permission permission) {
+        return itemPermissions.computeIfAbsent(authentication.getName() + "\n" + permission.getId(), key -> {
+            List<TopLevelItem> items = adapter.getNestedItems();
+            return !items.isEmpty() && items.stream().allMatch(item -> item.hasPermission2(authentication, permission));
+        });
     }
 
     List<TopLevelItem> getNestedItems() {

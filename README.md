@@ -91,3 +91,9 @@ information leaves only the label columns.
 `GroupTopLevelItem` remains a compatibility adapter for these supported columns; categories
 are transient display rows with no item page, persisted configuration, or build actions.
 Group membership and aggregate calculations reside in `CategoryGroup`.
+
+### Category permissions
+
+Category rows honor the Jenkins root ACL for global permissions. Item-scoped permissions require
+every contained item to grant them, so `hasPermission` and `checkPermission` follow job- and
+folder-level rules.
