@@ -11,7 +11,7 @@ import hudson.model.TopLevelItemDescriptor;
 import hudson.search.Search;
 import hudson.search.SearchIndex;
 import hudson.security.ACL;
-import hudson.security.Permission;
+import hudson.security.PermissionScope;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -20,7 +20,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 import jenkins.model.Jenkins;
-import org.springframework.security.access.AccessDeniedException;
 
 /**
  * Compatibility adapter for category rows. Categories have no persisted configuration,
@@ -104,9 +103,6 @@ public class GroupTopLevelItem implements TopLevelItem {
 
     @Override
     public void delete() throws IOException, InterruptedException {}
-
-    @Override
-    public void checkPermission(final Permission permission) throws AccessDeniedException {}
 
     public BallColor getIconColor() {
         return group.getIconColor();
@@ -193,12 +189,15 @@ public class GroupTopLevelItem implements TopLevelItem {
 
     @Override
     public ACL getACL() {
-        return Jenkins.get().getAuthorizationStrategy().getRootACL();
-    }
-
-    @Override
-    public boolean hasPermission(final Permission permission) {
-        return true;
+        return ACL.lambda2((authentication, permission) -> {
+            if (ACL.SYSTEM2.equals(authentication)) {
+                return true;
+            }
+            if (!permission.isContainedBy(PermissionScope.ITEM_GROUP)) {
+                return Jenkins.get().getAuthorizationStrategy().getRootACL().hasPermission2(authentication, permission);
+            }
+            return group.hasItemPermission(authentication, permission);
+        });
     }
 
     @Override
