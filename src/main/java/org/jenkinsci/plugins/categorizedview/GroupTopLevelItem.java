@@ -59,7 +59,6 @@ public class GroupTopLevelItem implements TopLevelItem {
         this.group = new CategoryGroup(ignorePattern, this);
         this.nestLevel = 0;
         this.groupClass = "g_" + groupLabel.replaceAll("[^a-zA-Z0-9_]", "_") + groupLabel.hashCode();
-        this.specificCss.append("font-weight:bold;");
     }
 
     CategoryGroup getGroup() {
@@ -242,10 +241,12 @@ public class GroupTopLevelItem implements TopLevelItem {
         return getNestedItems();
     }
 
+    @Deprecated
     public int getNestLevel() {
         return nestLevel;
     }
 
+    @Deprecated
     public boolean hasLink() {
         return false;
     }
@@ -255,17 +256,8 @@ public class GroupTopLevelItem implements TopLevelItem {
     }
 
     public String getCss() {
-        StringBuilder builder = getBasicCss();
-        return builder.toString();
+        return "font-weight:bold;";
     }
-
-    private StringBuilder getBasicCss() {
-        StringBuilder builder = new StringBuilder();
-        builder.append(specificCss.toString());
-        return builder;
-    }
-
-    StringBuilder specificCss = new StringBuilder();
 
     public List<TopLevelItem> getNestedItems() {
         return group.getNestedItems();

@@ -23,6 +23,8 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import org.kohsuke.stapler.DataBoundConstructor;
@@ -30,6 +32,7 @@ import org.kohsuke.stapler.QueryParameter;
 import org.kohsuke.stapler.StaplerRequest2;
 
 public class CategorizedJobsView extends ListView {
+    private static final Logger LOGGER = Logger.getLogger(CategorizedJobsView.class.getName());
     private List<GroupingRule> groupingRules = new ArrayList<>();
     private String regexToIgnoreOnColorComputing = "";
     private transient String compiledIgnoreRegex;
@@ -42,13 +45,10 @@ public class CategorizedJobsView extends ListView {
 
     @DataBoundConstructor
     @SuppressFBWarnings(
-            value = {"MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR", "UR_UNINIT_READ"},
-            justification = "let me just make the 'init' build pass")
+            value = "MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR",
+            justification = "migrateOldFormat only uses fields initialized before the call")
     public CategorizedJobsView(final String name) {
         super(name);
-        if (categorizationCriteria == null) {
-            categorizationCriteria = new DescribableList<>(this);
-        }
         migrateOldFormat();
     }
 
@@ -231,7 +231,7 @@ public class CategorizedJobsView extends ListView {
                                 this, CategorizedJobsListViewColumn.createDefaultCategorizedInitialColumnList()));
             }
         } catch (NoSuchFieldException | IllegalAccessException e) {
-            e.printStackTrace();
+            LOGGER.log(Level.WARNING, "Could not install the default categorized columns", e);
         }
     }
 }
