@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -17,7 +16,6 @@ public class CategorizedItemsBuilder {
     private List<TopLevelItem> itemsToCategorize;
     private List<GroupTopLevelItem> groupItems = new ArrayList<>();
     private List<? extends CategorizationCriteria> groupingRules;
-    private Map<String, TopLevelItem> itemsData;
     private final Pattern ignorePattern;
     private final boolean nestedGroups;
     private final boolean sortAlphabetically;
@@ -129,7 +127,6 @@ public class CategorizedItemsBuilder {
 
     private List<TopLevelItem> flattenList(final List<TopLevelItem> groupedItems) {
         final ArrayList<TopLevelItem> res = new ArrayList<>();
-        itemsData = new LinkedHashMap<>();
         Comparator<TopLevelItem> order = comparator;
         if (!sortAlphabetically) {
             order = Comparator.comparingInt((TopLevelItem item) -> item instanceof GroupTopLevelItem
@@ -147,7 +144,6 @@ public class CategorizedItemsBuilder {
 
     private void addNestedItemsAsIndentedItemsInTheResult(final ArrayList<TopLevelItem> res, final TopLevelItem item) {
         res.add(item);
-        itemsData.put(item.getName(), item);
     }
 
     final Map<String, GroupTopLevelItem> groupItemByGroupName = new HashMap<>();
@@ -176,6 +172,7 @@ public class CategorizedItemsBuilder {
         return groupItemByGroupName.get(groupName);
     }
 
+    @Deprecated
     public String getGroupClassFor(final TopLevelItem item) {
         if (item instanceof GroupTopLevelItem) {
             return ((GroupTopLevelItem) item).getGroupClass();
