@@ -130,3 +130,17 @@ test('sorting keeps every row below its category and sorts siblings only', () =>
   view.table.rows[0].cells[0].firstChild.onclick();
   assert.deepEqual(displayedNames(view), ['B', 'b2', 'b1', 'B/Sub', 's', 'a']);
 });
+
+test('a blank category cell does not make a numeric column sort as text', () => {
+  const view = makeView([makeHeaderCell('Last Duration')], [
+    makeJobRow('category_B', '\u00a0', {categoryRole: 'category', category: 'B'}),
+    makeJobRow('job_long', '10000', {categoryRole: 'child', category: 'B'}),
+    makeJobRow('job_short', '2000', {categoryRole: 'child', category: 'B'}),
+  ]);
+  view.sessionStorage.setItem('catts_direction::http://localhost/jenkins/view/MyView/::0', '0:down');
+  const Sortable = loadScript(view.document, view.sessionStorage);
+
+  new Sortable(view.table);
+
+  assert.deepEqual(view.appended.map((row) => row.id), ['category_B', 'job_short', 'job_long']);
+});

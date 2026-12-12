@@ -23,6 +23,6 @@ table.categorizedSortable > tbody > tr > td:first-of-type {
 
 /* 1.6rem is the default cell padding of .jenkins-table. */
 tr.categoryJobRow > td.categoryName,
-tr.childJobRow > td:has(> a.jenkins-table__link) {
+tr.childJobRow > td.categorizedJobName {
   padding-left: calc(1.6rem + var(--cat-nest-level, 0) * 1.5rem);
 }

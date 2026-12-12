@@ -138,10 +138,11 @@ var CategorizedSortable = (function () {
          */
         getSorter: function (column) {
             var rows = this.table.rows;
-            if (rows.length <= 1) return sorter.fallback;
-
-            var itm = this.extractData(rows[1].cells[column]).trim();
-            return sorter.determine(itm);
+            for (var i = 1; i < rows.length; i++) {
+                var value = this.extractData(rows[i].cells[column]).trim();
+                if (value) return sorter.determine(value);
+            }
+            return sorter.fallback;
         },
 
         /**

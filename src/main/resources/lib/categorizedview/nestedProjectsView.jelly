@@ -54,7 +54,14 @@ THE SOFTWARE.
               <st:nbsp/>
             </td>
             <j:forEach var="col" items="${columnExtensions}">
-              <st:include page="column.jelly" it="${col}"/>
+              <j:choose>
+                <j:when test="${view.isNameOnlyColumnOnCategoryHeader(col)}">
+                  <st:include page="/org/jenkinsci/plugins/categorizedview/IndentedJobColumn/column.jelly" it="${view}"/>
+                </j:when>
+                <j:otherwise>
+                  <st:include page="column.jelly" it="${col}"/>
+                </j:otherwise>
+              </j:choose>
             </j:forEach>
             <td>
               <st:nbsp/>

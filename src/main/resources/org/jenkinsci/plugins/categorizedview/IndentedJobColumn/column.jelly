@@ -25,8 +25,9 @@ THE SOFTWARE.
 <?jelly escape-by-default='true'?>
 <j:jelly xmlns:j="jelly:core" xmlns:st="jelly:stapler" xmlns:d="jelly:define" xmlns:l="/lib/layout" xmlns:t="/lib/hudson" xmlns:f="/lib/form" xmlns:i="jelly:fmt">
 <j:if test="${!view.isGroupTopLevelItem(job)}">
-    <td style="${indenter.getCss(job)}">
-        <a href="${rootURL}/${job.url}" class='jenkins-table__link model-link inside'>
+    <j:set var="indentedJobUrl" value="${rootURL}/${job.url}"/>
+    <td class="categorizedJobName" style="${indenter.getCss(job)}">
+        <a href="${view.isNameOnlyColumnOnCategoryHeader(col) ? relativeLinkToJob : indentedJobUrl}" class='jenkins-table__link model-link inside'>
             <span>
                 <l:breakable value="${h.getRelativeDisplayNameFrom(job, itemGroup)}"/>
             </span>
@@ -34,7 +35,7 @@ THE SOFTWARE.
     </td>
 </j:if>
 <j:if test="${view.isGroupTopLevelItem(job)}">
-    <td class="categoryName" style="${indenter.getCss(job)}" data="${job.name}">
+    <td class="categoryName" style="${indenter.getCss(job)}" data="${job.displayName}">
         <l:breakable value="${h.getRelativeDisplayNameFrom(job, itemGroup)}"/>
     </td>
 </j:if>

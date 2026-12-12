@@ -178,6 +178,11 @@ class CategorizedJobsViewTest {
         assertEquals("FootLocker/FLX User", grandchild.getAttribute("data-parent-category"));
         assertTrue(grandchild.getAttribute("style").contains("--cat-nest-level: 2"));
         assertEquals(
+                "Build",
+                grandchild
+                        .<DomElement>getFirstByXPath("./td[@class='categoryName']")
+                        .getAttribute("data"));
+        assertEquals(
                 "FootLocker/FLX User/Build",
                 page.getHtmlElementById("job_first").getAttribute("category"));
         assertEquals(1, page.getByXPath("//a[contains(@href, '/job/first/')]").size());
@@ -394,9 +399,19 @@ class CategorizedJobsViewTest {
         r.buildAndAssertSuccess(job);
         subject.add(job);
         subject.getCategorizationCriteria().add(new GroupingRule("job", "Parent"));
-        subject.getColumns().replaceBy(List.of(new JobColumn(), new LastSuccessColumn(), new LastFailureColumn()));
+        subject.getColumns()
+                .replaceBy(List.of(
+                        new JobColumn(), new IndentedJobColumn(), new LastSuccessColumn(), new LastFailureColumn()));
 
         HtmlPage page = r.createWebClient().goTo("view/Build-columns/");
+        assertEquals(
+                2,
+                page.getByXPath("//tr[@id='job_job']/td[@class='categorizedJobName']/a[contains(@href,'job/job/')]")
+                        .size());
+        assertEquals(
+                2,
+                page.getByXPath("//tr[@id='job_job']/td[@class='categorizedJobName']")
+                        .size());
         assertEquals(
                 0,
                 page.getByXPath(
