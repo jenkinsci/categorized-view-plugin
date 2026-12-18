@@ -87,6 +87,9 @@ public class GroupTopLevelItem implements TopLevelItem {
     }
 
     public void add(final TopLevelItem item) {
+        if (item instanceof GroupTopLevelItem subgroup) {
+            subgroup.nestLevel = nestLevel + 1;
+        }
         group.add(item);
     }
 

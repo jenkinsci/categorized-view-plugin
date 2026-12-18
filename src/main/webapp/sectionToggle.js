@@ -31,11 +31,21 @@ function showJobGroup(handle, viewName, group) {
     handle.setAttribute("aria-expanded", "true");
     document.querySelectorAll('.' + group).forEach(
         function (e) {
+            if (hasCollapsedAncestor(e)) return;
             e.style.display = "";
             e.style.animation = "cat-view-animate-in 0.5s";
         }
     )
     setGroupState(viewName, group, "");
+}
+
+// A row stays hidden while any enclosing category is collapsed, so expanding a parent
+// does not reveal the contents of collapsed subcategories.
+function hasCollapsedAncestor(row) {
+    return (row.dataset.ancestors || "").split(/\s+/).some(function (group) {
+        var handle = group && document.querySelector("#handle_" + group);
+        return handle && handle.getAttribute("aria-expanded") != "true";
+    });
 }
 
 function getGroupStates(viewName) {

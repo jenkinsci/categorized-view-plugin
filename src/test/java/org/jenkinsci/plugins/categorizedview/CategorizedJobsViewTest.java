@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import jenkins.model.Jenkins;
 import org.htmlunit.FailingHttpStatusCodeException;
+import org.htmlunit.html.DomElement;
 import org.htmlunit.html.HtmlButton;
 import org.htmlunit.html.HtmlCheckBoxInput;
 import org.htmlunit.html.HtmlForm;
@@ -169,41 +170,47 @@ class CategorizedJobsViewTest {
         JenkinsRule.WebClient client = r.createWebClient().withJavaScriptEnabled(true);
         HtmlPage page = client.goTo("view/Categories/");
         assertEquals(4, page.getByXPath("//tr[@categoryRole='category']").size());
+        var parent = page.getHtmlElementById("category_FootLocker");
+        var child = page.getHtmlElementById("category_FootLocker/FLX User");
+        var grandchild = page.getHtmlElementById("category_FootLocker/FLX User/Build");
+        assertEquals("", parent.getAttribute("data-parent-category"));
+        assertEquals("FootLocker", child.getAttribute("data-parent-category"));
+        assertEquals("FootLocker/FLX User", grandchild.getAttribute("data-parent-category"));
+        assertTrue(grandchild.getAttribute("style").contains("--cat-nest-level: 2"));
         assertEquals(
-                1,
-                page.getByXPath("//tr[@id='jobNestedItems_FootLocker']//tr[@id='jobNestedItems_FootLocker/FLX User']"
-                                + "//tr[@id='category_FootLocker/FLX User/Build']")
-                        .size());
+                "Build",
+                grandchild
+                        .<DomElement>getFirstByXPath("./td[@class='categoryName']")
+                        .getAttribute("data"));
+        assertEquals(
+                "FootLocker/FLX User/Build",
+                page.getHtmlElementById("job_first").getAttribute("category"));
         assertEquals(1, page.getByXPath("//a[contains(@href, '/job/first/')]").size());
         assertEquals(1, page.getByXPath("//a[contains(@href, '/job/second/')]").size());
 
-        var parent = page.getHtmlElementById("category_FootLocker");
-        var child = page.getHtmlElementById("category_FootLocker/FLX User");
-        var parentContents = page.getHtmlElementById("jobNestedItems_FootLocker");
-        var childContents = page.getHtmlElementById("jobNestedItems_FootLocker/FLX User");
         HtmlButton parentToggle = parent.getFirstByXPath("./td/button");
         assertEquals("button", parentToggle.getTypeAttribute());
         assertTrue(parentToggle.getAttribute("aria-label").contains("FootLocker"));
         assertEquals("false", parentToggle.getAttribute("aria-expanded"));
-        assertTrue(parentContents.getAttribute("style").contains("display: none"));
-        assertTrue(childContents.getAttribute("style").contains("display: none"));
+        assertTrue(isHidden(child));
+        assertTrue(isHidden(grandchild));
         parentToggle.click();
         assertEquals("true", parentToggle.getAttribute("aria-expanded"));
+        assertFalse(isHidden(child));
+        assertTrue(isHidden(grandchild));
         child.click();
-        assertTrue(page.getHtmlElementById("category_FootLocker/FLX User/Build")
-                .asNormalizedText()
-                .contains("Build"));
-        assertFalse(page.getHtmlElementById("category_FootLocker/FLX User/Build")
-                .asNormalizedText()
-                .contains("FootLocker/"));
-        assertFalse(childContents.getAttribute("style").contains("display: none"));
+        assertTrue(grandchild.asNormalizedText().contains("Build"));
+        assertFalse(grandchild.asNormalizedText().contains("FootLocker/"));
+        assertFalse(isHidden(grandchild));
         parent.click();
+        assertTrue(isHidden(child));
+        assertTrue(isHidden(grandchild));
         parent.click();
-        assertFalse(childContents.getAttribute("style").contains("display: none"));
+        assertFalse(isHidden(grandchild));
         child.click();
         parent.click();
         parent.click();
-        assertTrue(childContents.getAttribute("style").contains("display: none"));
+        assertTrue(isHidden(grandchild));
 
         HtmlPage reloaded = client.goTo("view/Categories/");
         assertEquals(
@@ -214,12 +221,12 @@ class CategorizedJobsViewTest {
                 "false",
                 reloaded.<HtmlButton>getFirstByXPath("//tr[@id='category_FootLocker/FLX User']/td/button")
                         .getAttribute("aria-expanded"));
-        assertFalse(reloaded.getHtmlElementById("jobNestedItems_FootLocker")
-                .getAttribute("style")
-                .contains("display: none"));
-        assertTrue(reloaded.getHtmlElementById("jobNestedItems_FootLocker/FLX User")
-                .getAttribute("style")
-                .contains("display: none"));
+        assertFalse(isHidden(reloaded.getHtmlElementById("category_FootLocker/FLX User")));
+        assertTrue(isHidden(reloaded.getHtmlElementById("category_FootLocker/FLX User/Build")));
+    }
+
+    private static boolean isHidden(DomElement row) {
+        return row.getAttribute("style").contains("display: none");
     }
 
     @Test
@@ -392,9 +399,19 @@ class CategorizedJobsViewTest {
         r.buildAndAssertSuccess(job);
         subject.add(job);
         subject.getCategorizationCriteria().add(new GroupingRule("job", "Parent"));
-        subject.getColumns().replaceBy(List.of(new JobColumn(), new LastSuccessColumn(), new LastFailureColumn()));
+        subject.getColumns()
+                .replaceBy(List.of(
+                        new JobColumn(), new IndentedJobColumn(), new LastSuccessColumn(), new LastFailureColumn()));
 
         HtmlPage page = r.createWebClient().goTo("view/Build-columns/");
+        assertEquals(
+                2,
+                page.getByXPath("//tr[@id='job_job']/td[@class='categorizedJobName']/a[contains(@href,'job/job/')]")
+                        .size());
+        assertEquals(
+                2,
+                page.getByXPath("//tr[@id='job_job']/td[@class='categorizedJobName']")
+                        .size());
         assertEquals(
                 0,
                 page.getByXPath(
