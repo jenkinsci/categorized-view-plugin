@@ -25,3 +25,13 @@
     }
   }
 }
+
+/* Core styles [aria-expanded="true"] buttons like hovered ones (open dropdown menus); an expanded category is not that. */
+.jenkins-button.section-toggle-icon[aria-expanded="true"]:not(:hover, :focus-visible, :active) {
+  box-shadow: none;
+
+  &::before {
+    background-color: transparent;
+    border-color: transparent;
+  }
+}
