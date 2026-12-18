@@ -21,24 +21,24 @@ The versions follow a pattern.
 For example, this is the usual "All" view for the jobs:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cat-all-view-sample-dark.png">
-  <img alt="All view listing the version jobs" src="docs/images/cat-all-view-sample.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/cat-all-view-sample-dark.webp">
+  <img alt="All view listing the version jobs" src="docs/images/cat-all-view-sample.webp">
 </picture>
 
 You start by creating a "Categorized Jobs View" from the view creation button,
 and you will find the following new section (Job group categorization):
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/catview-config-sample-dark.png">
-  <img alt="Job group categorization section of the view configuration" src="docs/images/catview-config-sample.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/catview-config-sample-dark.webp">
+  <img alt="Job group categorization section of the view configuration" src="docs/images/catview-config-sample.webp">
 </picture>
 
 Besides the categorization configuration, all the other options apply without any changes.
 After you create the view, the result will be the following:
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/catview-sample-dark.png">
-  <img alt="Categorized view with expanded branch categories" src="docs/images/catview-sample.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/catview-sample-dark.webp">
+  <img alt="Categorized view with expanded branch categories" src="docs/images/catview-sample.webp">
 </picture>
 
 That is, the jobs are now categorized under the labels derived from the regular expression.
@@ -85,8 +85,8 @@ rules targeting the same path share a group. Empty path segments are treated as 
 literal category name. Nesting is disabled by default, preserving existing names containing `/`.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/nested-groups-dark.png">
-  <img alt="Nested categories with three grouping levels" src="docs/images/nested-groups.png">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/nested-groups-dark.webp">
+  <img alt="Nested categories with three grouping levels" src="docs/images/nested-groups.webp">
 </picture>
 
 ### Category header columns
