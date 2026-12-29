@@ -47,7 +47,14 @@ public class GroupingRule extends CategorizationCriteria {
     @Override
     public String groupNameGivenItem(TopLevelItem item) {
         Matcher matcher = getCompiledPattern().matcher(getItemName(item));
-        return matcher.matches() ? matcher.replaceAll(effectiveNamingRule(namingRule)) : null;
+        if (!matcher.matches()) {
+            return null;
+        }
+        // Do not use replaceAll, which searches again and can find more than one match. For example, ".*"
+        // also matches the empty string at the end of the name, so the naming rule would be applied twice.
+        StringBuilder groupName = new StringBuilder();
+        matcher.appendReplacement(groupName, effectiveNamingRule(namingRule));
+        return groupName.toString();
     }
 
     private synchronized Pattern getCompiledPattern() {

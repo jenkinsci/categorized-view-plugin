@@ -56,6 +56,16 @@ class GroupingRuleTest {
     }
 
     @Test
+    void namingRuleShouldBeAppliedOnce() {
+        TopLevelItem item = mock(TopLevelItem.class);
+        when(item.getName()).thenReturn("Foobar");
+        for (String regex : new String[] {".*", "(.*)", "^.*$", "Foo"}) {
+            assertEquals("All jobs", new GroupingRule(regex, "All jobs").groupNameGivenItem(item), regex);
+        }
+        assertEquals("Job Foobar", new GroupingRule(".*", "Job $0").groupNameGivenItem(item));
+    }
+
+    @Test
     void regexShouldNotBeNormalizedIfNotNeeded() {
         GroupingRule subject = new GroupingRule(".*(s).*", "");
         assertEquals(".*(s).*", subject.getNormalizedGroupRegex());
